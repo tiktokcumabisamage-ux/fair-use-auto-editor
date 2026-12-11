@@ -38,3 +38,9 @@ Mulai dari video MP4 30–90 detik. Jika browser lambat atau berhenti, gunakan v
 
 ## Privasi dan keamanan
 File video tidak dikirim ke server oleh kode aplikasi ini. File dibaca lokal oleh browser menggunakan URL sementara. Situs statis yang di-host di GitHub Pages dapat diakses publik; tanpa login, ini bukan sistem akses privat yang aman.
+
+
+### Perbaikan versi 3
+Ekspor storyboard PNG memakai thumbnail yang sudah tampil dan proses ekspor sinkron
+agar browser Android tidak kehilangan izin unduh setelah callback asynchronous.
+Setelah menekan tombol, periksa folder Download pada perangkat.
