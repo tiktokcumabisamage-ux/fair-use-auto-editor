@@ -77,32 +77,45 @@
     }
   }
   function downloadStoryboard() {
-    if(!storyboardFrames.length)return;
+    if(!storyboardFrames.length) {
+      setStatus('Storyboard belum tersedia. Jalankan deteksi adegan terlebih dahulu.');
+      return;
+    }
+    // Thumbnail sudah tampil di halaman, jadi gunakan gambar yang telah selesai dimuat.
+    // Hindari Image.onload + toBlob: pada Android, unduhan yang dipicu setelah callback
+    // asynchronous sering diblokir karena tidak lagi berada dalam aksi sentuhan pengguna.
+    const images = [...storyboardEl.querySelectorAll('.thumb-card img')];
+    if(images.length !== storyboardFrames.length || images.some(img => !img.complete || !img.naturalWidth)) {
+      setStatus('Thumbnail belum siap. Tunggu sampai semua gambar storyboard tampil, lalu tekan unduh lagi.');
+      return;
+    }
     const cols=2, cellW=480, cellH=300, rows=Math.ceil(storyboardFrames.length/cols);
     const c=document.createElement('canvas');c.width=cols*cellW;c.height=rows*cellH;
-    const ctx=c.getContext('2d');ctx.fillStyle='#101827';ctx.fillRect(0,0,c.width,c.height);
-    let loaded=0;
+    const ctx=c.getContext('2d');
+    if(!ctx) {
+      setStatus('Browser tidak dapat membuat gambar PNG.');
+      return;
+    }
+    ctx.fillStyle='#101827';ctx.fillRect(0,0,c.width,c.height);
     storyboardFrames.forEach((frame,i)=>{
-      const img=new Image();
-      img.onload=()=>{
-        const x=(i%cols)*cellW,y=Math.floor(i/cols)*cellH;
-        ctx.fillStyle='#000';ctx.fillRect(x+12,y+12,cellW-24,cellH-70);
-        const maxW=cellW-24,maxH=cellH-70,scale=Math.min(maxW/img.width,maxH/img.height);
-        const w=img.width*scale,h=img.height*scale;
-        ctx.drawImage(img,x+(cellW-w)/2,y+12+(maxH-h)/2,w,h);
-        ctx.fillStyle='#fff';ctx.font='bold 20px system-ui';ctx.fillText(`Adegan ${i+1} • ${fmtTime(frame.time)}`,x+14,y+cellH-35);
-        loaded++;
-        if(loaded===storyboardFrames.length){
-          c.toBlob(blob=>{
-            if(!blob)return;
-            const url=URL.createObjectURL(blob),a=document.createElement('a');
-            a.href=url;a.download='fair-use-auto-editor-storyboard.png';a.click();
-            setTimeout(()=>URL.revokeObjectURL(url),1500);
-          },'image/png');
-        }
-      };
-      img.src=frame.dataUrl;
+      const img=images[i];
+      const x=(i%cols)*cellW,y=Math.floor(i/cols)*cellH;
+      ctx.fillStyle='#000';ctx.fillRect(x+12,y+12,cellW-24,cellH-70);
+      const maxW=cellW-24,maxH=cellH-70,scale=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight);
+      const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+      ctx.drawImage(img,x+(cellW-w)/2,y+12+(maxH-h)/2,w,h);
+      ctx.fillStyle='#fff';ctx.font='bold 20px system-ui';ctx.fillText(`Adegan ${i+1} • ${fmtTime(frame.time)}`,x+14,y+cellH-35);
     });
+    try {
+      // toDataURL bersifat sinkron sehingga klik unduh tetap terjadi dalam sentuhan pengguna.
+      const dataUrl=c.toDataURL('image/png');
+      const a=document.createElement('a');
+      a.href=dataUrl;a.download='fair-use-auto-editor-storyboard.png';
+      document.body.appendChild(a);a.click();a.remove();
+      setStatus('Perintah unduh PNG dikirim. Periksa folder Download pada HP.');
+    } catch(e) {
+      setStatus(`Gagal membuat PNG: ${e.message}`);
+    }
   }
 
   fileInput.addEventListener('change', async ()=>{
