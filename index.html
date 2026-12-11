@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Fair Use Auto Editor - pengujian awal analisis video langsung di perangkat.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>Fair Use Auto Editor</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--muted:#9aa8c2;--line:#2a3650;--accent:#78a9ff;--good:#66d19e;--warn:#ffcc75}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1020,#10182a);color:#eef3ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+    main{max-width:820px;margin:auto;padding:20px 15px 48px}.top{padding:14px 0 18px}h1{font-size:25px;margin:0 0 7px}p{line-height:1.5}.sub,.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:13px 0}
+    .pill{display:inline-block;border:1px solid #38506f;color:#bcd4ff;border-radius:999px;padding:5px 10px;font-size:12px}
+    label{display:block;font-weight:650;margin:12px 0 7px}input[type=file]{width:100%;padding:13px;background:#0e1729;border:1px dashed #536887;border-radius:12px;color:#dbe7ff}
+    input[type=range]{width:100%;accent-color:var(--accent)}button{border:0;border-radius:11px;padding:12px 15px;font-weight:700;background:var(--accent);color:#071326;min-height:44px}
+    button.secondary{background:#263550;color:#eaf1ff}button:disabled{opacity:.45} .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+    video{width:100%;max-height:55vh;background:#000;border-radius:12px;margin-top:12px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:#0d1628;border:1px solid var(--line);padding:12px;border-radius:12px}.stat b{display:block;font-size:18px;margin-top:4px}
+    .status{padding:10px 12px;background:#0d1628;border:1px solid var(--line);border-radius:10px;color:var(--muted);white-space:pre-wrap}
+    .scene{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.scene:last-child{border:0}.scene button{min-height:36px;padding:8px 11px}
+    .bar{height:8px;background:#27344d;border-radius:99px;overflow:hidden;margin-top:10px}.bar>i{display:block;height:100%;width:0;background:var(--good)}
+    .small{font-size:12px;color:var(--muted)}.warning{color:var(--warn)}footer{font-size:12px;color:var(--muted);padding:10px 2px}
+    @media(max-width:480px){main{padding:15px 12px 35px}h1{font-size:22px}.grid{grid-template-columns:1fr 1fr}.panel{padding:13px}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <span class="pill">WEB MVP • TANPA LOGIN • ANDROID</span>
+    <h1>Fair Use Auto Editor</h1>
+    <p class="sub">Pengujian awal: pilih video, lihat metadata, lalu deteksi perubahan adegan sederhana langsung di browser.</p>
+  </header>
+
+  <section class="panel">
+    <h2>1. Pilih video</h2>
+    <p class="small">Video diproses di perangkat. File tidak dikirim ke server aplikasi.</p>
+    <input id="file" type="file" accept="video/*">
+    <video id="video" controls playsinline hidden></video>
+    <div id="meta" class="grid" hidden>
+      <div class="stat"><span class="small">Durasi</span><b id="duration">—</b></div>
+      <div class="stat"><span class="small">Resolusi</span><b id="resolution">—</b></div>
+      <div class="stat"><span class="small">Ukuran file</span><b id="filesize">—</b></div>
+      <div class="stat"><span class="small">Tipe file</span><b id="filetype">—</b></div>
+    </div>
+    <div class="actions">
+      <button id="analyze" disabled>Deteksi perubahan adegan</button>
+      <button id="clear" class="secondary" disabled>Hapus video</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Pengaturan deteksi</h2>
+    <label for="interval">Jarak pemeriksaan: <span id="intervalValue">1</span> detik</label>
+    <input id="interval" type="range" min="1" max="5" step="1" value="1">
+    <label for="threshold">Sensitivitas perubahan: <span id="thresholdValue">22</span></label>
+    <input id="threshold" type="range" min="8" max="60" step="1" value="22">
+    <p class="small">Sensitivitas lebih rendah menghasilkan lebih banyak titik adegan. Hasilnya perkiraan, bukan deteksi profesional.</p>
+  </section>
+
+  <section class="panel">
+    <h2>3. Hasil analisis</h2>
+    <div id="status" class="status">Belum ada video yang dipilih.</div>
+    <div class="bar"><i id="progress"></i></div>
+    <div id="summary" class="grid" hidden style="margin-top:12px">
+      <div class="stat"><span class="small">Titik perubahan</span><b id="cutCount">0</b></div>
+      <div class="stat"><span class="small">Interval sampling</span><b id="sampleRate">—</b></div>
+    </div>
+    <div id="scenes" style="margin-top:10px"></div>
+    <div class="actions">
+      <button id="download" class="secondary" disabled>Unduh laporan JSON</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Batas versi pengujian</h2>
+    <ul>
+      <li>Belum membaca dialog atau memahami alur cerita.</li>
+      <li>Belum membuat naskah, voice-over, subtitle, atau video hasil edit.</li>
+      <li>Deteksi adegan berbasis perbedaan gambar dan bisa melewatkan cut singkat.</li>
+      <li>Untuk HP, mulai dengan video pendek 30–90 detik. Video besar dapat membuat browser kehabisan memori.</li>
+    </ul>
+    <p class="warning small">Catatan hak cipta: deteksi adegan atau penambahan komentar tidak otomatis menjadikan penggunaan film sebagai Fair Use atau menjamin monetisasi.</p>
+  </section>
+  <footer>Fair Use Auto Editor • MVP pengujian lokal • Tidak ada akun pengguna.</footer>
+</main>
+<script src="./app.js"></script>
+</body>
+</html>

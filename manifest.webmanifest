@@ -1,0 +1,9 @@
+{
+  "name": "Fair Use Auto Editor",
+  "short_name": "Fair Use Editor",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#111827",
+  "description": "Pengujian awal analisis video lokal."
+}
