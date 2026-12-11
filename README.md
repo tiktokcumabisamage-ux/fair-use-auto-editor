@@ -9,11 +9,12 @@ Versi ini sengaja dibuat tanpa backend, tanpa login, tanpa Termux, dan tanpa bia
 - Memutar video.
 - Memperkirakan perubahan adegan dengan membandingkan frame kecil (64x36) pada interval tetap.
 - Menampilkan titik waktu dan melompat ke titik tersebut.
-- Mengunduh laporan JSON.
+- Membuat thumbnail untuk setiap titik perubahan dan menampilkannya sebagai storyboard.
+- Mengunduh laporan JSON dan gambar storyboard PNG.
 - PWA sederhana untuk cache aplikasi setelah kunjungan pertama.
 
 ## Batasan
-Ini belum melakukan pemahaman cerita/karakter/dialog, transkripsi, pembuatan naskah, TTS, subtitle, timeline editing, atau rendering hasil video. Tidak ada klaim bahwa hasilnya Fair Use atau pasti lolos monetisasi. Perubahan adegan hanyalah estimasi visual sederhana.
+Ini belum melakukan pemahaman cerita/karakter/dialog, transkripsi, pembuatan naskah, TTS, subtitle, timeline editing, atau rendering hasil video. Tidak ada klaim bahwa hasilnya Fair Use atau pasti lolos monetisasi. Perubahan adegan hanyalah estimasi visual sederhana. Thumbnail storyboard dibuat dari frame pada timestamp yang terdeteksi.
 
 ## Cara tes paling mudah dari Android
 1. Ekstrak ZIP di HP menggunakan aplikasi Files / pengelola file.

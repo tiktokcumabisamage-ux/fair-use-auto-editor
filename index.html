@@ -19,6 +19,10 @@
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:#0d1628;border:1px solid var(--line);padding:12px;border-radius:12px}.stat b{display:block;font-size:18px;margin-top:4px}
     .status{padding:10px 12px;background:#0d1628;border:1px solid var(--line);border-radius:10px;color:var(--muted);white-space:pre-wrap}
     .scene{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.scene:last-child{border:0}.scene button{min-height:36px;padding:8px 11px}
+    .thumb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+    .thumb-card{background:#0d1628;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    .thumb-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000}
+    .thumb-info{padding:9px}.thumb-info strong{display:block;font-size:14px}.thumb-info .small{margin:3px 0 8px}
     .bar{height:8px;background:#27344d;border-radius:99px;overflow:hidden;margin-top:10px}.bar>i{display:block;height:100%;width:0;background:var(--good)}
     .small{font-size:12px;color:var(--muted)}.warning{color:var(--warn)}footer{font-size:12px;color:var(--muted);padding:10px 2px}
     @media(max-width:480px){main{padding:15px 12px 35px}h1{font-size:22px}.grid{grid-template-columns:1fr 1fr}.panel{padding:13px}}
@@ -67,8 +71,11 @@
       <div class="stat"><span class="small">Interval sampling</span><b id="sampleRate">—</b></div>
     </div>
     <div id="scenes" style="margin-top:10px"></div>
+    <h3 id="storyboardTitle" hidden>Storyboard thumbnail</h3>
+    <div id="storyboard" class="thumb-grid"></div>
     <div class="actions">
       <button id="download" class="secondary" disabled>Unduh laporan JSON</button>
+      <button id="downloadBoard" class="secondary" disabled>Unduh storyboard PNG</button>
     </div>
   </section>
 
